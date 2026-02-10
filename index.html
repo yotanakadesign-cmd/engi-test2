@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ビアカフェ注文システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .prompt {
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 24px;
+            min-height: 24px;
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 24px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-light {
+            border-color: #fbbf24;
+            color: #f59e0b;
+        }
+
+        .btn-light:hover {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .btn-medium {
+            border-color: #60a5fa;
+            color: #3b82f6;
+        }
+
+        .btn-medium:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .btn-heavy {
+            border-color: #f87171;
+            color: #ef4444;
+        }
+
+        .btn-heavy:hover {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        .btn-sour {
+            border-color: #34d399;
+            color: #10b981;
+        }
+
+        .btn-sour:hover {
+            background: #f0fdf4;
+            border-color: #10b981;
+        }
+
+        .btn-bitter {
+            border-color: #a78bfa;
+            color: #8b5cf6;
+        }
+
+        .btn-bitter:hover {
+            background: #f5f3ff;
+            border-color: #8b5cf6;
+        }
+
+        .btn-price {
+            border-color: #94a3b8;
+            color: #475569;
+        }
+
+        .btn-price:hover {
+            background: #f8fafc;
+            border-color: #475569;
+        }
+
+        .btn-plus {
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .btn-plus:hover {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .size-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .confirmation {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .confirmation.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .beer-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .order-details {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 16px;
+        }
+
+        .order-label {
+            color: #666;
+        }
+
+        .order-value {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .total-price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f59e0b;
+            margin: 20px 0;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background: #2d2d2d;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.98);
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.4s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .checkmark::after {
+            content: '✓';
+            font-size: 48px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🍺 ビアカフェ注文システム</div>
+            <div class="subtitle">4つのボタンで簡単注文</div>
+        </div>
+
+        <div id="mainContent">
+            <div class="prompt" id="prompt">ご注文をお選びください</div>
+            <div class="buttons-container" id="buttonsContainer"></div>
+        </div>
+
+        <div class="confirmation" id="confirmation">
+            <div class="checkmark"></div>
+            <div class="beer-name" id="beerName"></div>
+            <div class="order-details"></div>
+            <div class="total-price" id="totalPrice"></div>
+            <button class="reset-btn" onclick="resetOrder()">新しい注文</button>
+        </div>
+    </div>
+
+    <script>
+        // ビールメニュー（具体的な銘柄）
+        const beerMenu = [
+            { name: 'ベルギーホワイト', body: 'light', flavor: 'sour', price: 1100 },
+            { name: 'ヴァイツェン', body: 'light', flavor: 'sour', price: 1100 },
+            { name: 'ゴーゼ', body: 'light', flavor: 'sour', price: 1210 },
+            { name: 'ピルスナー', body: 'light', flavor: 'medium', price: 1100 },
+            { name: 'ケルシュ', body: 'light', flavor: 'medium', price: 1100 },
+            { name: 'ブロンド', body: 'light', flavor: 'medium', price: 1100 },
+            { name: 'セッションIPA', body: 'light', flavor: 'bitter', price: 1210 },
+            { name: 'アメリカンペールエール', body: 'light', flavor: 'bitter', price: 1210 },
+            { name: 'サワーIPA', body: 'light', flavor: 'bitter', price: 1320 },
+            { name: 'ランビック', body: 'medium', flavor: 'sour', price: 1320 },
+            { name: 'フランダースレッド', body: 'medium', flavor: 'sour', price: 1320 },
+            { name: 'ベルリーナヴァイセ', body: 'medium', flavor: 'sour', price: 1210 },
+            { name: 'アンバーエール', body: 'medium', flavor: 'medium', price: 1210 },
+            { name: 'ブラウンエール', body: 'medium', flavor: 'medium', price: 1210 },
+            { name: 'デュンケル', body: 'medium', flavor: 'medium', price: 1210 },
+            { name: 'IPA', body: 'medium', flavor: 'bitter', price: 1320 },
+            { name: 'アメリカンIPA', body: 'medium', flavor: 'bitter', price: 1320 },
+            { name: 'イングリッシュIPA', body: 'medium', flavor: 'bitter', price: 1320 },
+            { name: 'サワースタウト', body: 'heavy', flavor: 'sour', price: 1430 },
+            { name: 'フルーツランビック', body: 'heavy', flavor: 'sour', price: 1430 },
+            { name: 'ポーター', body: 'heavy', flavor: 'medium', price: 1320 },
+            { name: 'ブラウンポーター', body: 'heavy', flavor: 'medium', price: 1320 },
+            { name: 'スコッチエール', body: 'heavy', flavor: 'medium', price: 1430 },
+            { name: 'インペリアルIPA', body: 'heavy', flavor: 'bitter', price: 1540 },
+            { name: 'スタウト', body: 'heavy', flavor: 'bitter', price: 1430 },
+            { name: 'バーレーワイン', body: 'heavy', flavor: 'bitter', price: 1650 }
+        ];
+
+        // フードメニュー（改善版：数量選択を階層化）
+        const foodMenus = {
+            'hearty-main': [
+                { name: 'カレーライス', target: 'カレーライス' },
+                { name: '焼きチーズカレー', target: '焼きチーズカレー' },
+                { name: 'フィッシュ&チップス', target: 'fish-chips' },
+                { name: 'チキン&チップス', target: 'chicken-chips' }
+            ],
+            'カレーライス': [
+                { name: 'カレーライス', price: 880 }
+            ],
+            '焼きチーズカレー': [
+                { name: '焼きチーズカレー', price: 1430 }
+            ],
+            'fish-chips': [
+                { name: 'フィッシュ&チップス S', price: 1100 },
+                { name: 'フィッシュ&チップス L', price: 1650 }
+            ],
+            'chicken-chips': [
+                { name: 'チキン&チップス S', price: 990 },
+                { name: 'チキン&チップス L', price: 1430 }
+            ],
+            'snack-fried-main': [
+                { name: 'ソーセージのグリル', target: 'sausage' },
+                { name: 'フライドポテト', target: 'fries' },
+                { name: '揚げ餃子', target: 'gyoza' },
+                { name: 'ハッシュドポテト', target: 'hash-potato' },
+                { name: 'ビアナチョス', target: 'nachos' }
+            ],
+            'sausage': [
+                { name: 'ソーセージのグリル 2p', price: 1100 },
+                { name: 'ソーセージのグリル 3p', price: 1430 }
+            ],
+            'fries': [
+                { name: 'フライドポテト S', price: 550 },
+                { name: 'フライドポテト L', price: 880 }
+            ],
+            'gyoza': [
+                { name: '揚げ餃子 10p', price: 550 },
+                { name: '揚げ餃子 20p', price: 990 }
+            ],
+            'hash-potato': [
+                { name: 'ハッシュドポテト', price: 550 }
+            ],
+            'nachos': [
+                { name: 'ビアナチョス', price: 1210 }
+            ],
+            'snack-light': [
+                { name: 'ミックスナッツ', price: 660 },
+                { name: 'ビーフジャーキー', price: 660 },
+                { name: 'イタリア産オリーブ', price: 440 },
+                { name: '落花生の塩茹で', price: 660 },
+                { name: 'ドライフルーツ', price: 660 },
+                { name: 'サルサ&チップス', price: 550 },
+                { name: 'ワカモレチップス', price: 990 },
+                { name: '酸っぱマイルドピクルス', price: 660 }
+            ],
+            'snack-salad-main': [
+                { name: 'メキシカン・シーザーサラダ', target: 'caesar' },
+                { name: '大人のポテトサラダ', target: 'potato-salad' }
+            ],
+            'caesar': [
+                { name: 'メキシカン・シーザーサラダ', price: 990 },
+                { name: 'メキシカン・シーザーサラダ L', price: 1430 }
+            ],
+            'potato-salad': [
+                { name: '大人のポテトサラダ', price: 990 }
+            ],
+            'dessert': [
+                { name: '羊乳チーズとハチミツのジェラート', price: 990 },
+                { name: 'マスカルポーネのデザート', price: 880 },
+                { name: 'バニラアイスクリーム', price: 550 }
+            ]
+        };
+
+        // その他のアルコールメニュー
+        const otherAlcoholMenus = {
+            'wine': [
+                { name: '赤ワイン（グラス）', price: 880 },
+                { name: '白ワイン（グラス）', price: 880 },
+                { name: 'スパークリング', price: 980 }
+            ],
+            'cocktail': [
+                { name: 'モヒート', price: 980 },
+                { name: 'ジントニック', price: 880 },
+                { name: 'ハイボール', price: 780 },
+                { name: 'カシスオレンジ', price: 880 }
+            ],
+            'sake': [
+                { name: '日本酒（冷酒）', price: 880 },
+                { name: '日本酒（熱燗）', price: 880 },
+                { name: '焼酎（ロック）', price: 780 },
+                { name: '焼酎（水割り）', price: 780 }
+            ]
+        };
+
+        // ノンアルコールメニュー
+        const nonAlcoholMenus = {
+            'coffee': [
+                { name: 'ブレンドコーヒー', price: 660 },
+                { name: 'エスプレッソコーヒー', price: 660 },
+                { name: '水出しアイスコーヒー', price: 660 },
+                { name: 'カフェ・オレ', price: 770 },
+                { name: 'ソイミルクコーヒー', price: 770 }
+            ],
+            'tea': [
+                { name: '有機ルイボスティー', price: 660 },
+                { name: '有機ほうじ茶', price: 770 },
+                { name: '烏龍茶', price: 550 },
+                { name: 'ダージリン', price: 990 },
+                { name: 'アッサム', price: 990 },
+                { name: 'キームン', price: 990 },
+                { name: 'エテ', price: 990 }
+            ],
+            'juice': [
+                { name: 'オレンジジュース', price: 550 },
+                { name: 'アップルジュース', price: 550 },
+                { name: 'グレープフルーツジュース', price: 550 },
+                { name: 'マンゴーネクタージュース', price: 550 },
+                { name: 'オーガニックレモネード', price: 660 },
+                { name: 'オーガニックジンジャーエール', price: 770 },
+                { name: 'オーガニックぶどうサイダー', price: 770 },
+                { name: 'オーガニックりんごサイダー', price: 770 },
+                { name: 'コカコーラ', price: 550 },
+                { name: 'ジンジャーエール', price: 550 }
+            ],
+            'non-alc-beer': [
+                { name: 'エルディンガーフリー', price: 880 },
+                { name: 'アサヒ・ドライゼロ', price: 660 },
+                { name: 'サントリー・オールフリー', price: 660 },
+                { name: 'キリン・グリーンズフリー', price: 660 }
+            ]
+        };
+
+        let state = {
+            category: null,
+            subCategory: null,
+            drinkType: null,
+            nonAlcSubType: null,
+            beerBody: null,
+            beerFlavor: null,
+            selectedBeer: null,
+            size: null,
+            quantity: 1,
+            selectedItem: null,
+            currentPage: 0,
+            isOmakaseBeer: false,
+            foodItemCategory: null
+        };
+
+        function getCurrentStep() {
+            if (!state.category) return 'top';
+            
+            // お任せビールフロー
+            if (state.isOmakaseBeer) {
+                if (!state.beerBody) return 'beer-body';
+                if (!state.beerFlavor) return 'beer-flavor';
+                return 'beer-size';
+            }
+            
+            // フードフロー
+            if (state.category === 'food' && !state.subCategory) return 'food-category';
+            if (state.category === 'food' && state.subCategory === 'snack' && !state.nonAlcSubType) return 'snack-subcategory';
+            if (state.category === 'food' && state.subCategory) {
+                if (!state.foodItemCategory) return 'food-items-main';
+                return 'food-items-detail';
+            }
+            
+            // ドリンクフロー
+            if (state.category === 'drink' && !state.drinkType) return 'drink-type';
+            if (state.category === 'drink' && state.drinkType === 'beer' && !state.selectedBeer) return 'beer-select';
+            if (state.category === 'drink' && state.drinkType === 'beer' && state.selectedBeer) return 'beer-size';
+            if (state.category === 'drink' && state.drinkType === 'other-alcohol' && !state.subCategory) return 'other-alcohol-category';
+            if (state.category === 'drink' && state.drinkType === 'other-alcohol' && state.subCategory) return 'other-alcohol-items';
+            if (state.category === 'drink' && state.drinkType === 'non-alcohol' && !state.nonAlcSubType) return 'non-alcohol-category';
+            if (state.category === 'drink' && state.drinkType === 'non-alcohol' && state.nonAlcSubType) return 'non-alcohol-items';
+            
+            // スタッフ
+            if (state.category === 'staff') return 'staff-action';
+            
+            return 'top';
+        }
+
+        function renderMenuItems(items, onSelectCallback, isSubMenu = false) {
+            const container = document.getElementById('buttonsContainer');
+            const itemsPerPage = 3;
+            const totalPages = Math.ceil(items.length / itemsPerPage);
+            const start = state.currentPage * itemsPerPage;
+            const end = start + itemsPerPage;
+            const currentItems = items.slice(start, end);
+            
+            currentItems.forEach(item => {
+                if (item.target) {
+                    // サブメニューへの遷移ボタン
+                    container.innerHTML += `
+                        <button class="btn btn-price" onclick="${onSelectCallback}('${item.target}')">
+                            <div class="price">${item.name}</div>
+                            <div class="size-label">サイズを選択 ›</div>
+                        </button>
+                    `;
+                } else {
+                    // 最終選択ボタン
+                    container.innerHTML += `
+                        <button class="btn btn-price" onclick="${onSelectCallback}('${item.name}', ${item.price})">
+                            <div class="price">${item.name}</div>
+                            <div class="size-label">¥${item.price.toLocaleString()}</div>
+                        </button>
+                    `;
+                }
+            });
+            
+            const hasNextPage = state.currentPage < totalPages - 1;
+            
+            if (hasNextPage) {
+                container.innerHTML += `
+                    <button class="btn btn-plus" onclick="nextPage()">
+                        <div class="price">次へ ›</div>
+                        <div class="size-label">${state.currentPage + 2} / ${totalPages}</div>
+                    </button>
+                `;
+            } else {
+                container.innerHTML += `
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+        }
+
+        function renderButtons() {
+            const container = document.getElementById('buttonsContainer');
+            const prompt = document.getElementById('prompt');
+            container.innerHTML = '';
+
+            const step = getCurrentStep();
+
+            if (step === 'top') {
+                prompt.textContent = 'ご注文をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-light" onclick="selectCategory('food')">🍽️ フード</button>
+                    <button class="btn btn-medium" onclick="selectCategory('drink')">🍺 ドリンク</button>
+                    <button class="btn btn-sour" onclick="selectOmakaseBeer()">✨ お任せビール</button>
+                    <button class="btn btn-heavy" onclick="selectCategory('staff')">🔔 スタッフ</button>
+                `;
+            }
+            
+            else if (step === 'food-category') {
+                prompt.textContent = 'フードの種類をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-heavy" onclick="selectFoodCategory('hearty')">しっかり</button>
+                    <button class="btn btn-medium" onclick="selectFoodCategory('snack')">おつまみ</button>
+                    <button class="btn btn-light" onclick="selectFoodCategory('dessert')">デザート</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'snack-subcategory') {
+                prompt.textContent = 'おつまみの種類をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-heavy" onclick="selectSnackSubCategory('fried')">揚げ物</button>
+                    <button class="btn btn-medium" onclick="selectSnackSubCategory('light')">軽め</button>
+                    <button class="btn btn-light" onclick="selectSnackSubCategory('salad')">サラダ</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'food-items-main') {
+                prompt.textContent = 'メニューをお選びください';
+                let menuKey;
+                if (state.subCategory === 'snack') {
+                    menuKey = `snack-${state.nonAlcSubType}-main`;
+                } else {
+                    menuKey = `${state.subCategory}-main`;
+                }
+                
+                // 階層化されていないメニュー（dessert, snack-light）の処理
+                if (!foodMenus[menuKey]) {
+                    menuKey = state.subCategory === 'snack' ? `snack-${state.nonAlcSubType}` : state.subCategory;
+                    const items = foodMenus[menuKey];
+                    renderMenuItems(items, 'selectFood');
+                } else {
+                    const items = foodMenus[menuKey];
+                    renderMenuItems(items, 'selectFoodCategory');
+                }
+            }
+            
+            else if (step === 'food-items-detail') {
+                prompt.textContent = 'サイズをお選びください';
+                const items = foodMenus[state.foodItemCategory];
+                renderMenuItems(items, 'selectFood', true);
+            }
+            
+            else if (step === 'drink-type') {
+                prompt.textContent = 'ドリンクの種類をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-light" onclick="selectDrinkType('beer')">🍺 ビール</button>
+                    <button class="btn btn-medium" onclick="selectDrinkType('other-alcohol')">🍷 その他のアルコール</button>
+                    <button class="btn btn-sour" onclick="selectDrinkType('non-alcohol')">🥤 ノンアルコール</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'beer-select') {
+                prompt.textContent = 'ビールをお選びください';
+                const itemsPerPage = 3;
+                const totalPages = Math.ceil(beerMenu.length / itemsPerPage);
+                const start = state.currentPage * itemsPerPage;
+                const end = start + itemsPerPage;
+                const currentBeers = beerMenu.slice(start, end);
+                
+                currentBeers.forEach(beer => {
+                    const bodyLabels = { 'light': '軽', 'medium': '中', 'heavy': '重' };
+                    const flavorLabels = { 'sour': '酸', 'medium': '中', 'bitter': '苦' };
+                    container.innerHTML += `
+                        <button class="btn btn-price" onclick="selectBeerDirect('${beer.name}', ${beer.price})">
+                            <div class="price">${beer.name}</div>
+                            <div class="size-label">${bodyLabels[beer.body]}・${flavorLabels[beer.flavor]} | ¥${beer.price.toLocaleString()}</div>
+                        </button>
+                    `;
+                });
+                
+                const hasNextPage = state.currentPage < totalPages - 1;
+                
+                if (hasNextPage) {
+                    container.innerHTML += `
+                        <button class="btn btn-plus" onclick="nextPage()">
+                            <div class="price">次へ ›</div>
+                            <div class="size-label">${state.currentPage + 2} / ${totalPages}</div>
+                        </button>
+                    `;
+                } else {
+                    container.innerHTML += `
+                        <button class="btn btn-bitter" onclick="goBack()">
+                            <div class="price">‹ 戻る</div>
+                        </button>
+                    `;
+                }
+            }
+            
+            else if (step === 'beer-body') {
+                prompt.textContent = 'あなたの好みは？';
+                container.innerHTML = `
+                    <button class="btn btn-light" onclick="selectBeerBody('light')">軽い</button>
+                    <button class="btn btn-medium" onclick="selectBeerBody('medium')">中</button>
+                    <button class="btn btn-heavy" onclick="selectBeerBody('heavy')">重い</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'beer-flavor') {
+                prompt.textContent = '味わいの好みは？';
+                container.innerHTML = `
+                    <button class="btn btn-sour" onclick="selectBeerFlavor('sour')">酸っぱめ</button>
+                    <button class="btn btn-medium" onclick="selectBeerFlavor('medium')">中</button>
+                    <button class="btn btn-bitter" onclick="selectBeerFlavor('bitter')">苦め</button>
+                    <button class="btn" style="opacity: 0.3; cursor: default;"></button>
+                `;
+            }
+            
+            else if (step === 'beer-size') {
+                prompt.textContent = 'サイズをお選びください';
+                if (state.quantity === 1) {
+                    container.innerHTML = `
+                        <button class="btn btn-price" onclick="selectBeerSize('pint', 1)">
+                            <div class="price">PINT ¥1,100</div>
+                            <div class="size-label">473ml</div>
+                        </button>
+                        <button class="btn btn-price" onclick="selectBeerSize('half', 1)">
+                            <div class="price">HALF ¥1,540</div>
+                            <div class="size-label">330ml</div>
+                        </button>
+                        <button class="btn btn-plus" onclick="addBeerQuantity()">+ 1杯</button>
+                        <button class="btn btn-bitter" onclick="goBack()">
+                            <div class="price">‹ 戻る</div>
+                        </button>
+                    `;
+                } else {
+                    prompt.textContent = '2杯セットでお得に！';
+                    container.innerHTML = `
+                        <button class="btn btn-price" onclick="selectBeerSize('pint', 2)">
+                            <div class="price">PINT ¥2,200</div>
+                            <div class="size-label">473ml × 2</div>
+                        </button>
+                        <button class="btn btn-price" onclick="selectBeerSize('half', 2)">
+                            <div class="price">HALF ¥3,080</div>
+                            <div class="size-label">330ml × 2</div>
+                        </button>
+                        <button class="btn" style="opacity: 0.3; cursor: default;"></button>
+                        <button class="btn btn-bitter" onclick="goBack()">
+                            <div class="price">‹ 戻る</div>
+                        </button>
+                    `;
+                }
+            }
+            
+            else if (step === 'other-alcohol-category') {
+                prompt.textContent = 'お酒の種類をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-heavy" onclick="selectOtherAlcoholCategory('wine')">🍷 ワイン</button>
+                    <button class="btn btn-medium" onclick="selectOtherAlcoholCategory('cocktail')">🍸 カクテル</button>
+                    <button class="btn btn-light" onclick="selectOtherAlcoholCategory('sake')">🍶 日本酒・焼酎</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'other-alcohol-items') {
+                prompt.textContent = 'メニューをお選びください';
+                const items = otherAlcoholMenus[state.subCategory];
+                renderMenuItems(items, 'selectOtherAlcohol');
+            }
+            
+            else if (step === 'non-alcohol-category') {
+                prompt.textContent = 'ドリンクの種類をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-heavy" onclick="selectNonAlcoholCategory('coffee')">☕ コーヒー</button>
+                    <button class="btn btn-medium" onclick="selectNonAlcoholCategory('tea')">🍵 お茶</button>
+                    <button class="btn btn-light" onclick="selectNonAlcoholCategory('juice')">🧃 ジュース</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+            
+            else if (step === 'non-alcohol-items') {
+                prompt.textContent = 'メニューをお選びください';
+                const items = nonAlcoholMenus[state.nonAlcSubType];
+                renderMenuItems(items, 'selectNonAlcohol');
+            }
+            
+            else if (step === 'staff-action') {
+                prompt.textContent = 'ご用件をお選びください';
+                container.innerHTML = `
+                    <button class="btn btn-heavy" onclick="callStaff('呼び出し')">🔔 呼び出し</button>
+                    <button class="btn btn-sour" onclick="callStaff('お水')">💧 お水</button>
+                    <button class="btn btn-medium" onclick="callStaff('お会計')">💰 お会計</button>
+                    <button class="btn btn-bitter" onclick="goBack()">
+                        <div class="price">‹ 戻る</div>
+                    </button>
+                `;
+            }
+        }
+
+        function nextPage() {
+            state.currentPage++;
+            renderButtons();
+        }
+
+        function goBack() {
+            state.currentPage = 0;
+            const step = getCurrentStep();
+            
+            if (step === 'food-category' || step === 'drink-type' || step === 'staff-action') {
+                state.category = null;
+                state.isOmakaseBeer = false;
+            } else if (step === 'snack-subcategory') {
+                state.subCategory = null;
+            } else if (step === 'food-items-main') {
+                if (state.subCategory === 'snack') {
+                    state.nonAlcSubType = null;
+                } else {
+                    state.subCategory = null;
+                }
+            } else if (step === 'food-items-detail') {
+                state.foodItemCategory = null;
+            } else if (step === 'beer-select') {
+                state.drinkType = null;
+            } else if (step === 'beer-body') {
+                if (state.isOmakaseBeer) {
+                    state.isOmakaseBeer = false;
+                    state.category = null;
+                } else {
+                    state.selectedBeer = null;
+                }
+            } else if (step === 'beer-flavor') {
+                state.beerBody = null;
+            } else if (step === 'beer-size') {
+                if (state.quantity > 1) {
+                    state.quantity = 1;
+                } else {
+                    if (state.isOmakaseBeer) {
+                        state.beerFlavor = null;
+                    } else {
+                        state.selectedBeer = null;
+                    }
+                }
+            } else if (step === 'other-alcohol-category') {
+                state.drinkType = null;
+            } else if (step === 'other-alcohol-items') {
+                state.subCategory = null;
+            } else if (step === 'non-alcohol-category') {
+                state.drinkType = null;
+            } else if (step === 'non-alcohol-items') {
+                state.nonAlcSubType = null;
+            }
+            
+            renderButtons();
+        }
+
+        function selectCategory(category) {
+            state.category = category;
+            state.currentPage = 0;
+            state.isOmakaseBeer = false;
+            renderButtons();
+        }
+
+        function selectOmakaseBeer() {
+            state.category = 'beer';
+            state.isOmakaseBeer = true;
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectFoodCategory(categoryOrTarget) {
+            // targetが存在する場合（サイズ選択へ）
+            if (foodMenus[categoryOrTarget]) {
+                state.foodItemCategory = categoryOrTarget;
+            } else {
+                // 通常のカテゴリ選択
+                state.subCategory = categoryOrTarget;
+            }
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectSnackSubCategory(subType) {
+            state.nonAlcSubType = subType;
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectFood(name, price) {
+            showConfirmation(name, price, 1, 'food');
+        }
+
+        function selectDrinkType(type) {
+            state.drinkType = type;
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectBeerDirect(name, basePrice) {
+            state.selectedBeer = { name, basePrice };
+            renderButtons();
+        }
+
+        function selectBeerBody(body) {
+            state.beerBody = body;
+            renderButtons();
+        }
+
+        function selectBeerFlavor(flavor) {
+            state.beerFlavor = flavor;
+            renderButtons();
+        }
+
+        function addBeerQuantity() {
+            state.quantity = 2;
+            renderButtons();
+        }
+
+        function selectBeerSize(size, quantity) {
+            let beerName, price;
+            
+            if (state.isOmakaseBeer) {
+                // お任せビールの場合
+                const filteredBeers = beerMenu.filter(b => 
+                    b.body === state.beerBody && b.flavor === state.beerFlavor
+                );
+                const selectedBeer = filteredBeers[Math.floor(Math.random() * filteredBeers.length)];
+                beerName = selectedBeer.name;
+            } else {
+                // 直接選択の場合
+                beerName = state.selectedBeer.name;
+            }
+            
+            // 価格計算
+            if (quantity === 1) {
+                price = size === 'pint' ? 1100 : 1540;
+            } else {
+                price = size === 'pint' ? 2200 : 3080;
+            }
+            
+            state.size = size;
+            showConfirmation(beerName, price, quantity, 'beer');
+        }
+
+        function selectOtherAlcoholCategory(category) {
+            state.subCategory = category;
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectOtherAlcohol(name, price) {
+            showConfirmation(name, price, 1, 'other-alcohol');
+        }
+
+        function selectNonAlcoholCategory(category) {
+            state.nonAlcSubType = category;
+            state.currentPage = 0;
+            renderButtons();
+        }
+
+        function selectNonAlcohol(name, price) {
+            showConfirmation(name, price, 1, 'non-alcohol');
+        }
+
+        function callStaff(action) {
+            showStaffConfirmation(action);
+        }
+
+        function showConfirmation(itemName, totalPrice, quantity, type) {
+            document.getElementById('mainContent').style.display = 'none';
+            const confirmation = document.getElementById('confirmation');
+            
+            document.getElementById('beerName').textContent = itemName;
+            document.getElementById('totalPrice').textContent = `¥${totalPrice.toLocaleString()}`;
+            
+            const orderDetails = document.querySelector('.order-details');
+            orderDetails.innerHTML = '';
+            
+            if (type === 'beer') {
+                const bodyLabels = { 'light': '軽い', 'medium': '中', 'heavy': '重い' };
+                const flavorLabels = { 'sour': '酸っぱめ', 'medium': '中', 'bitter': '苦め' };
+                const sizeLabels = { 'half': 'HALF (330ml)', 'pint': 'PINT (473ml)' };
+                
+                let detailsHTML = `
+                    <div class="order-row">
+                        <span class="order-label">カテゴリ</span>
+                        <span class="order-value">ビール</span>
+                    </div>
+                `;
+                
+                if (state.isOmakaseBeer) {
+                    detailsHTML += `
+                        <div class="order-row">
+                            <span class="order-label">ボディ</span>
+                            <span class="order-value">${bodyLabels[state.beerBody]}</span>
+                        </div>
+                        <div class="order-row">
+                            <span class="order-label">味わい</span>
+                            <span class="order-value">${flavorLabels[state.beerFlavor]}</span>
+                        </div>
+                    `;
+                }
+                
+                detailsHTML += `
+                    <div class="order-row">
+                        <span class="order-label">サイズ</span>
+                        <span class="order-value">${sizeLabels[state.size]}</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">数量</span>
+                        <span class="order-value">${quantity}杯</span>
+                    </div>
+                `;
+                
+                orderDetails.innerHTML = detailsHTML;
+            } else if (type === 'food') {
+                const categoryLabels = { 'hearty': 'しっかり', 'snack': 'おつまみ', 'dessert': 'デザート' };
+                orderDetails.innerHTML = `
+                    <div class="order-row">
+                        <span class="order-label">カテゴリ</span>
+                        <span class="order-value">フード</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">種類</span>
+                        <span class="order-value">${categoryLabels[state.subCategory]}</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">数量</span>
+                        <span class="order-value">${quantity}個</span>
+                    </div>
+                `;
+            } else if (type === 'other-alcohol') {
+                const categoryLabels = { 'wine': 'ワイン', 'cocktail': 'カクテル', 'sake': '日本酒・焼酎' };
+                orderDetails.innerHTML = `
+                    <div class="order-row">
+                        <span class="order-label">カテゴリ</span>
+                        <span class="order-value">アルコール</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">種類</span>
+                        <span class="order-value">${categoryLabels[state.subCategory]}</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">数量</span>
+                        <span class="order-value">${quantity}杯</span>
+                    </div>
+                `;
+            } else if (type === 'non-alcohol') {
+                const categoryLabels = { 'coffee': 'コーヒー', 'tea': 'お茶', 'juice': 'ジュース' };
+                orderDetails.innerHTML = `
+                    <div class="order-row">
+                        <span class="order-label">カテゴリ</span>
+                        <span class="order-value">ノンアルコール</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">種類</span>
+                        <span class="order-value">${categoryLabels[state.nonAlcSubType]}</span>
+                    </div>
+                    <div class="order-row">
+                        <span class="order-label">数量</span>
+                        <span class="order-value">${quantity}杯</span>
+                    </div>
+                `;
+            }
+            
+            confirmation.classList.add('show');
+        }
+
+        function showStaffConfirmation(action) {
+            document.getElementById('mainContent').style.display = 'none';
+            const confirmation = document.getElementById('confirmation');
+            
+            const actionMessages = {
+                '呼び出し': 'スタッフを呼び出しました',
+                'お水': 'お水をお持ちします',
+                'お会計': 'お会計の準備をいたします'
+            };
+            
+            const actionEmojis = {
+                '呼び出し': '🔔',
+                'お水': '💧',
+                'お会計': '💰'
+            };
+            
+            document.getElementById('beerName').textContent = actionEmojis[action] + ' ' + actionMessages[action];
+            document.getElementById('totalPrice').textContent = '';
+            
+            const orderDetails = document.querySelector('.order-details');
+            orderDetails.innerHTML = `
+                <div class="order-row">
+                    <span class="order-label">種類</span>
+                    <span class="order-value">スタッフ対応</span>
+                </div>
+                <div class="order-row">
+                    <span class="order-label">内容</span>
+                    <span class="order-value">${action}</span>
+                </div>
+            `;
+            
+            confirmation.classList.add('show');
+        }
+
+        function resetOrder() {
+            state = {
+                category: null,
+                subCategory: null,
+                drinkType: null,
+                nonAlcSubType: null,
+                beerBody: null,
+                beerFlavor: null,
+                selectedBeer: null,
+                size: null,
+                quantity: 1,
+                selectedItem: null,
+                currentPage: 0,
+                isOmakaseBeer: false,
+                foodItemCategory: null
+            };
+            
+            document.getElementById('confirmation').classList.remove('show');
+            document.getElementById('mainContent').style.display = 'block';
+            renderButtons();
+        }
+
+        renderButtons();
+    </script>
+</body>
+</html>
